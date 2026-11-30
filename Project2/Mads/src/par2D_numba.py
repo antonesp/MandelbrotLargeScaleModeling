@@ -119,11 +119,23 @@ halos = [
     if nbr != MPI.PROC_NULL
 ]
 
+# Message sizes
+msg_size = np.array([0], dtype=np.int64)
+for (nbr, sub, _, _) in halo_specs:
+    if nbr != MPI.PROC_NULL:
+        msg_size += np.prod(sub)
+global_msg_size = np.zeros(shape=(1,), dtype=np.int64)
+comm.Allreduce(sendbuf=msg_size, recvbuf=global_msg_size, op=MPI.SUM)
+internal_interface_area = global_msg_size[0] // 2
+
 # Define initial errors and loop
 local_error = np.array([np.inf], dtype=np.float64)
 global_error = np.array([np.inf], dtype=np.float64)
 it = 0
+
 phi_prev = phi.copy()
+diff = np.empty_like(phi)
+
 band_time = 0
 comm_time = 0
 
@@ -153,7 +165,6 @@ while (it < max_it) and (global_error[0] > max_err):
 
     t1_band = time.time()
     phi[1:-1, 1:-1, 1:-1], local_error[0] = jit_stencil(phi_prev, F, DX)
-    # local_error[0] = np.max(np.abs(phi - phi_prev))
     t2_band = time.time()
     band_time += t2_band - t1_band
     
@@ -164,23 +175,29 @@ while (it < max_it) and (global_error[0] > max_err):
     phi_prev, phi = phi, phi_prev
 t3 = time.time()
 
+del F 
+
 # Final error tracking
 global_true_error = np.array([np.inf], dtype=np.float64)
-local_true_error = np.max(np.abs(phi_prev - true_sol(X, Y, Z)))
+np.subtract(phi_prev, true_sol(X, Y, Z), out=diff)
+np.abs(diff, out=diff)
+local_true_error = np.max(diff)
 
 t4_comm = time.time()
 comm.Allreduce(sendbuf=local_true_error, recvbuf=global_true_error, op=MPI.MAX)
 comm_time += time.time() - t4_comm
 
+t5 = time.time()
 if rank == 0:
     time_spent = t3 - t2
     Mlup = N_INT**3 * it / (band_time * 1e6)
-    MBs = Mlup * 80
+    MBs = Mlup * 240
     MFlops = N_INT**3 * it * 9 / (time_spent * 1e6)
 
     overhead = t2 - t1
     compute_time = t3 - t2
-    total_time = t3 - t1
+    total_time = t5 - t1
+
     overhead_pct = 100 * overhead / total_time
     comm_pct = 100 * comm_time / compute_time
     iter_per_sec = it / compute_time
@@ -188,9 +205,13 @@ if rank == 0:
 
     print(
         f"\n{' Simulation Summary ':=^56}\n"
+        f"Problem\n"
+        f"  {'Internal interface area:':<24} {internal_interface_area:>10d} points\n"
+        f"  {'Communication points/iter:':<24} {global_msg_size[0]:>8d} values\n"
         f"Timing\n"
-        f"  {'Compute time:':<24} {compute_time:>10.5f} s  ({iter_per_sec:,.2f} it/s)\n"
+        f"  {'Total time:':<24} {total_time:>10.5f} s \n"
         f"  {'Overhead time:':<24} {overhead:>10.5f} s  ({overhead_pct:.2f}% of total)\n"
+        f"  {'Compute time:':<24} {compute_time:>10.5f} s  ({iter_per_sec:,.2f} it/s)\n"
         f"  {'Communication time:':<24} {comm_time:>10.5f} s  ({comm_pct:.2f}% of compute time)\n"
         f"\n"
         f"Convergence (it = {it:,})\n"
