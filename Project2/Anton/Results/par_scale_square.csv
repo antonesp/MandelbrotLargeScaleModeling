@@ -1,4 +1,4 @@
-cores,N_int,dx,true_error,steady_error,it,compute_time,overhead_time,comm_time,iter_per_s,grid_kb,mlup,memband_mbs,mflops
+cores,N_int,dx,true_error,steady_error,it,compute_time,overhead_time,comm_time,iter_per_s,grid_kb,mlup,memband_mbs,mflops,max_mem_mb,comm_points_per_iter,total_time
 8,1000,0.0019980019980020,9.968e-01,1.964e-05,160,928.58694,1.45489,4.59940,0.17,8048096.1,172.30,41353.16,1550.74,39355,6000000,930.04183
 12,1000,0.0019980019980020,9.967e-01,1.963e-05,170,825.80572,1.22409,70.89620,0.21,8048096.1,205.86,49406.29,1852.74,39193,8000000,827.02981
 16,1000,0.0019980019980020,9.955e-01,1.961e-05,230,798.62829,0.90779,5.88022,0.29,8048096.1,287.99,69118.51,2591.94,37869,10000000,799.53608
