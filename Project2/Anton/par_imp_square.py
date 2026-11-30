@@ -1,6 +1,6 @@
 import argparse
 import numpy as np
-from poisson_helper import force_term, stencil_update, true_sol
+from poisson_helper import force_term, stencil_update_better, true_sol
 from mpi4py import MPI
 from Anton.more_help_funcs import send_recive, split_dimension
 from time import time
@@ -50,7 +50,9 @@ def run_Poisson_square(N_int, max_it=1_000_000, max_err=1e-6, report=False):
     y_local = y_int[iy0:iy0 + ny]
     z_local = z_int[iz0:iz0 + nz]
 
-    X, Y, Z = np.meshgrid(x_local, y_local, z_local, indexing="ij")
+    X, Y, Z = np.meshgrid(
+        x_local, y_local, z_local, indexing="ij", sparse=True
+    )
 
     phi = np.zeros((nx + 2, ny + 2, nz + 2))
 
@@ -61,8 +63,6 @@ def run_Poisson_square(N_int, max_it=1_000_000, max_err=1e-6, report=False):
         mode="constant",
         constant_values=0,
     )
-    u = true_sol(X, Y, Z)
-
     xm, xp = cart.Shift(0, 1)
     ym, yp = cart.Shift(1, 1)
     zm, zp = cart.Shift(2, 1)
@@ -110,6 +110,7 @@ def run_Poisson_square(N_int, max_it=1_000_000, max_err=1e-6, report=False):
     ERR = np.inf
     it = 0
     phi_prev = phi.copy()
+    diff = np.empty_like(phi)
 
     # Same instrumentation as the sheet implementation.
     band_time = 0.0
@@ -119,11 +120,24 @@ def run_Poisson_square(N_int, max_it=1_000_000, max_err=1e-6, report=False):
 
     while (ERR > max_err) and (it < max_it):
         t1_band = time()
-        phi[1:-1, 1:-1, 1:-1] = stencil_update(phi_prev, F, dx)
+
+        # Write the new Jacobi iterate directly into the existing phi buffer.
+        # stencil_update_better uses NumPy ufuncs with out=, avoiding the
+        # full-size temporaries created by the original stencil expression.
+        stencil_update_better(
+            phi_prev,
+            phi[1:-1, 1:-1, 1:-1],
+            F,
+            dx,
+        )
+
+        # Reuse one preallocated array for the convergence calculation.
+        np.subtract(phi, phi_prev, out=diff)
+        np.abs(diff, out=diff)
+        err_local = np.max(diff)
+
         t2_band = time()
         band_time += t2_band - t1_band
-
-        err_local = np.max(np.abs(phi - phi_prev))
 
         it += 1
         phi_prev, phi = phi, phi_prev
@@ -137,15 +151,28 @@ def run_Poisson_square(N_int, max_it=1_000_000, max_err=1e-6, report=False):
 
     t3 = time()
 
-    err_inf_local = np.max(
-        np.abs(phi_prev[1:-1, 1:-1, 1:-1] - u)
+    # F and the unused Jacobi buffer are no longer needed. Releasing them
+    # before forming the analytical solution keeps the final error calculation
+    # from increasing the peak number of problem-size arrays.
+    del F, phi
+
+    # X, Y and Z are sparse coordinate arrays. true_sol broadcasts them to the
+    # owned interior shape; write the difference into the reusable interior of
+    # diff because phi_prev also contains halo cells.
+    diff_int = diff[1:-1, 1:-1, 1:-1]
+    np.subtract(
+        phi_prev[1:-1, 1:-1, 1:-1],
+        true_sol(X, Y, Z),
+        out=diff_int,
     )
+    np.abs(diff_int, out=diff_int)
+    err_inf_local = np.max(diff_int)
     err_inf = cart.allreduce(err_inf_local, op=MPI.MAX)
 
     if rank == 0 and report:
         time_spent = t3 - t2
         Mlup = N_int**3 * it / (time_spent * 1e6)
-        MBs = Mlup * 64
+        MBs = Mlup * 240
         MFlops = N_int**3 * it * 9 / (time_spent * 1e6)
         overhead = t2 - t1
         compute_time = t3 - t2
@@ -166,6 +193,7 @@ def run_Poisson_square(N_int, max_it=1_000_000, max_err=1e-6, report=False):
             f"  {'Communication points/iter:':<24} {comm_points_per_iter:>10d} values\n"
             f"\n"
             f"Timing\n"
+            f"  {'Total time:':<24} {total_time:>10.5f} s\n"
             f"  {'Compute time:':<24} {compute_time:>10.5f} s  ({iter_per_sec:,.2f} it/s)\n"
             f"  {'Overhead time:':<24} {overhead:>10.5f} s  ({overhead_pct:.2f}% of total)\n"
             f"  {'Communication time:':<24} {comm_time:>10.5f} s  ({comm_pct:.2f}% of compute time)\n"
@@ -198,7 +226,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--maxiter",
         type=int,
-        default=1_000_000,
+        default=100,
         help="Maximum number of iterations",
     )
 

@@ -6,8 +6,8 @@
 #BSUB -R "span[ptile=24]"
 #BSUB -R "rusage[mem=10GB]"
 
-#BSUB -o Anton/Output/par_scale_square_%J_%I.out
-#BSUB -e Anton/Errors/par_scale_square_%J_%I.err
+#BSUB -o Anton/Output/par_scale_square_small_%J_%I.out
+#BSUB -e Anton/Errors/par_scale_square_small_%J_%I.err
 
 module load python/3.14.2
 module load matplotlib/3.10.8-numpy-2.4.1-python-3.14.2
@@ -56,6 +56,7 @@ fi
 echo "Max memory observed by LSF: ${MAX_MEM} MB"
 
 # Parse timing
+TOTAL_TIME=$(echo "$OUTPUT" | grep -m 1 "Total time:" | awk '{print $3}')
 TIME=$(echo "$OUTPUT" | grep -m 1 "Compute time:" | awk '{print $3}')
 GRIDs=$(echo "$OUTPUT" | grep -m 1 "Compute time:" | awk '{print $5}' | tr -d '(,')
 OVERHEAD=$(echo "$OUTPUT" | grep -m 1 "Overhead time:" | awk '{print $3}')
@@ -76,7 +77,7 @@ COMM_POINTS=$(echo "$OUTPUT" | grep -m 1 "Communication points/iter:" | awk '{pr
 # Columns:
 # cores,N_int,dx,true_error,steady_error,it,compute_time,overhead_time,
 # comm_time,iter_per_s,grid_kb,mlup,memband_mbs,mflops,max_mem_mb,comm_points_per_iter
-echo "$CURRENT_N_CORES,$N_int,$DX,$ERROR,$STEADY_ERROR,$IT,$TIME,$OVERHEAD,$COMM_TIME,$GRIDs,$GRID_KB,$MLUP,$MEMBAND,$MFLOPS,$MAX_MEM,$COMM_POINTS" > "$OUTFILE"
+echo "$CURRENT_N_CORES,$N_int,$DX,$ERROR,$STEADY_ERROR,$IT,$TIME,$OVERHEAD,$COMM_TIME,$GRIDs,$GRID_KB,$MLUP,$MEMBAND,$MFLOPS,$MAX_MEM,$COMM_POINTS,$TOTAL_TIME" > "$OUTFILE"
 
 echo "Saved results to $OUTFILE"
 
