@@ -1,0 +1,8 @@
+# Use one compatible environment for every implementation.
+# Prefer your HPC site's MPI/mpi4py modules; do not install a second MPI runtime
+# into the cluster environment just to satisfy this list.
+numpy>=1.26
+mpi4py>=4.0
+numba>=0.60
+# Needed only for the local regression suite:
+pytest>=8.0

@@ -1,0 +1,127 @@
+[
+  {
+    "name": "Timing_Template.py",
+    "lines": 265,
+    "sha256": "050ea32225b942e8a528690e8605edd4fa152c268f040856f18ceb13e1588539"
+  },
+  {
+    "name": "more_help_funcs.py",
+    "lines": 70,
+    "sha256": "87b9dbd4829855ffcfa9d4e2a14cb4f02f1e261528dba736223371f942d1d432"
+  },
+  {
+    "name": "par1D.py",
+    "lines": 210,
+    "sha256": "5231791cc9426dc52af06bd395fb0abc00b1e48ad4de60c4e1f98255abf06c51"
+  },
+  {
+    "name": "par1D.sh",
+    "lines": 62,
+    "sha256": "ff813e16fc43fd0365b346c150974ddf29ac042a14037494c9f4330a24128a3a"
+  },
+  {
+    "name": "par1D_2nodes.sh",
+    "lines": 62,
+    "sha256": "d82bd280c64ab90e982c6067e617e0cb65d780afbb0647b45485a3dfb531e010"
+  },
+  {
+    "name": "par1D_3nodes.sh",
+    "lines": 62,
+    "sha256": "4fd0c1c0aa7019f9ffd9d946bc77d162fcb5e60b69f406641643379daf2fe2f4"
+  },
+  {
+    "name": "par1D_spread.sh",
+    "lines": 63,
+    "sha256": "b09e8b6512b2533c3faf3896a1f8037317cfd49ec9cf95989c5f9ad4ef548aae"
+  },
+  {
+    "name": "par2D.py",
+    "lines": 221,
+    "sha256": "59a57db9c148f3534db1ce47997f841c58e86deae25fa2d2b89049d6fc780bd7"
+  },
+  {
+    "name": "par2D.sh",
+    "lines": 62,
+    "sha256": "e21fcbc5154d68bd7d7cae0edbd8a3c44a9e3d23269541d989e525f0f79de4cd"
+  },
+  {
+    "name": "par2D_2nodes.sh",
+    "lines": 62,
+    "sha256": "20873a6ceda8a694d551c70c9531193a63470440b810d4a7faaa6ac33ad6962a"
+  },
+  {
+    "name": "par2D_3nodes.sh",
+    "lines": 62,
+    "sha256": "a86c7a5ad158dd2b7a890508cf5e016ae4abd7c8775ae26ccd0fa54ae24c3e8c"
+  },
+  {
+    "name": "par2D_numba.py",
+    "lines": 232,
+    "sha256": "7cb49ac47e15a0c8e2ec2012d5b28a6a1b905c161540ce3c2bf9f2768d25ca95"
+  },
+  {
+    "name": "par2D_numba.sh",
+    "lines": 66,
+    "sha256": "7707c6f79671ea62d801df7614559ea056ea2fa730a7709164af5a5d65a99811"
+  },
+  {
+    "name": "par2D_numba_base.sh",
+    "lines": 66,
+    "sha256": "580b9afd90901420cc4b3cb051f50aa2b14896eef01cda7c69886a864890c947"
+  },
+  {
+    "name": "par2D_spread.sh",
+    "lines": 63,
+    "sha256": "f2270180c204b3f08dc5b08132ed446893f82a6a75d0d783c0cf2f5dd4fb6430"
+  },
+  {
+    "name": "par2D_weak.sh",
+    "lines": 63,
+    "sha256": "8908c079a5a0cf98a79d04b0401d115d80a2a5fd14b1804244ab236987e8f2b0"
+  },
+  {
+    "name": "par2D_weak_3nodes.sh",
+    "lines": 63,
+    "sha256": "a0389d1d57f53412b07256bacd23145fd56a03a5727f122db9ebf9f137a9eeda"
+  },
+  {
+    "name": "par_imp_square.py",
+    "lines": 479,
+    "sha256": "44da54e6967e8ce19468cc3c6d1919a44112bc5ce9ffe2e624d8e218245f3aea"
+  },
+  {
+    "name": "poisson_helper.py",
+    "lines": 35,
+    "sha256": "ade470e9eb44b69b29751add89c7a1bea7162a4c3b48156168c04cf9223076f9"
+  },
+  {
+    "name": "poisson_solver_par_sheet.py",
+    "lines": 170,
+    "sha256": "690e81d73b846a507e010a111947b9383403c80d0516fcf0bfb25f7f527583cb"
+  },
+  {
+    "name": "scaling_par_sheet.sh",
+    "lines": 63,
+    "sha256": "6dc69ebb7bb5cbda1ca7fb02203ab9912b2d706102bae7e5a266e3a33b72f717"
+  },
+  {
+    "name": "scaling_par_square_large.sh",
+    "lines": 83,
+    "sha256": "fae27ff10def5b3e15d4cac24bb934967feb10f978d8ff55dc590609c5ff8b4c"
+  },
+  {
+    "name": "scaling_par_square_small.sh",
+    "lines": 83,
+    "sha256": "066ab6b64c70e5dc674d32b040f814c4a5d56aee98562d86437ec22a66fb4509"
+  },
+  {
+    "name": "scaling_par_square_very_large.sh",
+    "lines": 83,
+    "sha256": "68e1e2c5166c22c880aa7ee328597943996177939f9e4c7421885bf76d3d24cd"
+  },
+  {
+    "name": "seq.sh",
+    "lines": 17,
+    "sha256": "cb62c08a475ca23c72b60cefabecba24c83ccd5e64f6c6469ee34aeb4ae4aea4"
+  }
+]

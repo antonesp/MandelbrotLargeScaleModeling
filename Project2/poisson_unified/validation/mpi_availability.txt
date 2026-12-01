@@ -1,0 +1,6 @@
+usage: validate_mpi.py [-h] [--mpiexec MPIEXEC] [--mpi-args MPI_ARGS]
+                       [--ranks RANKS] [--implementations IMPLEMENTATIONS]
+                       [--n-int N_INT] [--iterations ITERATIONS]
+                       [--tolerance TOLERANCE] [--timeout TIMEOUT]
+                       [--output-dir OUTPUT_DIR]
+validate_mpi.py: error: MPI launcher is not available; load the cluster MPI environment first

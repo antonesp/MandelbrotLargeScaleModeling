@@ -1,0 +1,270 @@
+{
+  "par1D.sh": {
+    "implementations": [
+      "par1D"
+    ],
+    "profile": "strong_small",
+    "placement": "packed",
+    "slots": 24,
+    "memory_gb_per_slot": 10,
+    "wall_minutes": 15
+  },
+  "par1D_2nodes.sh": {
+    "implementations": [
+      "par1D"
+    ],
+    "profile": "strong_medium",
+    "placement": "packed",
+    "slots": 48,
+    "memory_gb_per_slot": 10,
+    "wall_minutes": 15
+  },
+  "par1D_3nodes.sh": {
+    "implementations": [
+      "par1D"
+    ],
+    "profile": "strong_large",
+    "placement": "packed",
+    "slots": 72,
+    "memory_gb_per_slot": 1,
+    "wall_minutes": 15
+  },
+  "par1D_spread.sh": {
+    "implementations": [
+      "par1D"
+    ],
+    "profile": "strong_small_medium",
+    "placement": "spread",
+    "slots": 48,
+    "memory_gb_per_slot": 10,
+    "wall_minutes": 15
+  },
+  "par2D.sh": {
+    "implementations": [
+      "par2D"
+    ],
+    "profile": "strong_small",
+    "placement": "packed",
+    "slots": 24,
+    "memory_gb_per_slot": 10,
+    "wall_minutes": 15
+  },
+  "par2D_2nodes.sh": {
+    "implementations": [
+      "par2D"
+    ],
+    "profile": "strong_medium",
+    "placement": "packed",
+    "slots": 48,
+    "memory_gb_per_slot": 10,
+    "wall_minutes": 15
+  },
+  "par2D_3nodes.sh": {
+    "implementations": [
+      "par2D"
+    ],
+    "profile": "strong_large",
+    "placement": "packed",
+    "slots": 72,
+    "memory_gb_per_slot": 1,
+    "wall_minutes": 15
+  },
+  "par2D_spread.sh": {
+    "implementations": [
+      "par2D"
+    ],
+    "profile": "strong_small_medium",
+    "placement": "spread",
+    "slots": 48,
+    "memory_gb_per_slot": 10,
+    "wall_minutes": 15
+  },
+  "par2D_numba.sh": {
+    "implementations": [
+      "par2D_numba"
+    ],
+    "profile": "strong_small_medium",
+    "placement": "packed",
+    "slots": 48,
+    "memory_gb_per_slot": 10,
+    "wall_minutes": 15
+  },
+  "par2D_numba_base.sh": {
+    "implementations": [
+      "par2D_numba"
+    ],
+    "profile": "strong_base",
+    "placement": "packed",
+    "slots": 1,
+    "memory_gb_per_slot": 100,
+    "wall_minutes": 20
+  },
+  "par2D_weak.sh": {
+    "implementations": [
+      "par2D"
+    ],
+    "profile": "weak_small",
+    "placement": "packed",
+    "slots": 24,
+    "memory_gb_per_slot": 10,
+    "wall_minutes": 15
+  },
+  "par2D_weak_3nodes.sh": {
+    "implementations": [
+      "par2D"
+    ],
+    "profile": "weak_large",
+    "placement": "packed",
+    "slots": 72,
+    "memory_gb_per_slot": 6,
+    "wall_minutes": 15
+  },
+  "scaling_par_sheet.sh": {
+    "implementations": [
+      "sheet"
+    ],
+    "profile": "strong_large",
+    "placement": "packed",
+    "slots": 72,
+    "memory_gb_per_slot": 1,
+    "wall_minutes": 15
+  },
+  "scaling_par_square_small.sh": {
+    "implementations": [
+      "square"
+    ],
+    "profile": "strong_small",
+    "placement": "packed",
+    "slots": 24,
+    "memory_gb_per_slot": 10,
+    "wall_minutes": 15
+  },
+  "scaling_par_square_large.sh": {
+    "implementations": [
+      "square"
+    ],
+    "profile": "strong_medium",
+    "placement": "packed",
+    "slots": 48,
+    "memory_gb_per_slot": 10,
+    "wall_minutes": 15
+  },
+  "scaling_par_square_very_large.sh": {
+    "implementations": [
+      "square"
+    ],
+    "profile": "strong_large",
+    "placement": "packed",
+    "slots": 72,
+    "memory_gb_per_slot": 1,
+    "wall_minutes": 15
+  },
+  "seq.sh": {
+    "implementations": [
+      "par2D"
+    ],
+    "profile": "strong_base",
+    "placement": "packed",
+    "slots": 1,
+    "memory_gb_per_slot": 100,
+    "wall_minutes": 20
+  },
+  "compare_base.sh": {
+    "implementations": [
+      "par1D",
+      "sheet",
+      "par2D",
+      "par2D_numba",
+      "square"
+    ],
+    "profile": "strong_base",
+    "placement": "packed",
+    "slots": 1,
+    "memory_gb_per_slot": 100,
+    "wall_minutes": 60
+  },
+  "compare_small.sh": {
+    "implementations": [
+      "par1D",
+      "sheet",
+      "par2D",
+      "par2D_numba",
+      "square"
+    ],
+    "profile": "strong_small",
+    "placement": "packed",
+    "slots": 24,
+    "memory_gb_per_slot": 10,
+    "wall_minutes": 60
+  },
+  "compare_medium.sh": {
+    "implementations": [
+      "par1D",
+      "sheet",
+      "par2D",
+      "par2D_numba",
+      "square"
+    ],
+    "profile": "strong_medium",
+    "placement": "packed",
+    "slots": 48,
+    "memory_gb_per_slot": 10,
+    "wall_minutes": 60
+  },
+  "compare_large.sh": {
+    "implementations": [
+      "par1D",
+      "sheet",
+      "par2D",
+      "par2D_numba",
+      "square"
+    ],
+    "profile": "strong_large",
+    "placement": "packed",
+    "slots": 72,
+    "memory_gb_per_slot": 1,
+    "wall_minutes": 60
+  },
+  "compare_spread.sh": {
+    "implementations": [
+      "par1D",
+      "sheet",
+      "par2D",
+      "par2D_numba",
+      "square"
+    ],
+    "profile": "strong_small_medium",
+    "placement": "spread",
+    "slots": 48,
+    "memory_gb_per_slot": 10,
+    "wall_minutes": 60
+  },
+  "compare_weak.sh": {
+    "implementations": [
+      "par1D",
+      "sheet",
+      "par2D",
+      "par2D_numba",
+      "square"
+    ],
+    "profile": "weak_small",
+    "placement": "packed",
+    "slots": 24,
+    "memory_gb_per_slot": 10,
+    "wall_minutes": 60
+  },
+  "compare_weak_3nodes.sh": {
+    "implementations": [
+      "par1D",
+      "sheet",
+      "par2D",
+      "par2D_numba",
+      "square"
+    ],
+    "profile": "weak_large",
+    "placement": "packed",
+    "slots": 72,
+    "memory_gb_per_slot": 6,
+    "wall_minutes": 60
+  }
+}
