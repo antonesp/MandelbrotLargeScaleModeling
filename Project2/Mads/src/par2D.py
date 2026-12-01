@@ -4,25 +4,6 @@ import numpy as np
 from mpi4py import MPI
 from poisson_helper import force_term, stencil_update, true_sol, stencil_update_better
 
-# Since it loops through axis backward to step any row, we have to advance the z- and y-axis
-def send_col(col_idx):
-    col = MPI.DOUBLE.Create_subarray(
-        sizes=(Nx, Ny, Nz),
-        subsizes=(1, Ny, Nz),
-        starts=(col_idx, 0, 0)
-    )
-    col.Commit()
-    return col
-
-def send_row(row_idx):
-    row = MPI.DOUBLE.Create_subarray(
-        sizes=(Nx, Ny, Nz),
-        subsizes=(Nx, 1, Nz),
-        starts=(0, row_idx, 0)
-    )
-    row.Commit()
-    return row
-
 # Setup
 t1 = time.time()
 comm = MPI.COMM_WORLD.Clone()
@@ -67,6 +48,25 @@ N_intx = N_INT // no_x + (1 if coords[0] < (N_INT % no_x) else 0)
 N_inty = N_INT // no_y + (1 if coords[1] < (N_INT % no_y) else 0)
 
 Nx, Ny, Nz = N_intx + N_BOUND, N_inty + N_BOUND, N_TOT
+
+# Since it loops through axis backward to step any row, we have to advance the z- and y-axis
+def send_col(col_idx):
+    col = MPI.DOUBLE.Create_subarray(
+        sizes=(Nx, Ny, Nz),
+        subsizes=(1, Ny, Nz),
+        starts=(col_idx, 0, 0)
+    )
+    col.Commit()
+    return col
+
+def send_row(row_idx):
+    row = MPI.DOUBLE.Create_subarray(
+        sizes=(Nx, Ny, Nz),
+        subsizes=(Nx, 1, Nz),
+        starts=(0, row_idx, 0)
+    )
+    row.Commit()
+    return row
 
 # Define our domain
 DOMAIN = np.linspace(-1, 1, num=N_TOT, endpoint=True)   # Defines the x, y, z 
@@ -152,7 +152,7 @@ while (it < max_it) and (global_error[0] > max_err):
     comm_time += t2_comm - t1_comm
 
     t1_band = time.time()
-    phi[1:-1, 1:-1, 1:-1] = stencil_update(phi_prev, F, DX)
+    stencil_update_better(phi_prev, phi[1:-1, 1:-1, 1:-1], F, DX)
     np.subtract(phi, phi_prev, out=diff)
     np.abs(diff, out=diff)
     local_error[0] = np.max(diff)
@@ -167,7 +167,7 @@ while (it < max_it) and (global_error[0] > max_err):
     phi_prev, phi = phi, phi_prev
 t3 = time.time()
 
-del F
+del F, phi
 
 # Final error tracking
 global_true_error = np.array([np.inf], dtype=np.float64)
