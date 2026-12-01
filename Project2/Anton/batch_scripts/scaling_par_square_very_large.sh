@@ -1,7 +1,7 @@
 #!/bin/bash
 #BSUB -J parallel_scaling_square_very_large[1-6]
 #BSUB -q hpcintro
-#BSUB -W 00:4
+#BSUB -W 00:15
 #BSUB -n 72
 #BSUB -R "span[ptile=24]"
 #BSUB -R "rusage[mem=1GB]"
@@ -16,7 +16,7 @@ module load numpy
 
 # Match the sheet scaling experiment
 N_cores=(52 56 60 64 68 72)
-N_iters=(30 30 30 30 30 30)
+N_iters=(516 558 636 672 714 750)
 N_int=1000
 
 INDEX=$((LSB_JOBINDEX - 1))
