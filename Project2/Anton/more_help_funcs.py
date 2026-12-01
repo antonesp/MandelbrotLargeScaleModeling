@@ -12,45 +12,28 @@ def split_dimension(N, P, coord):
 
     return start, n_local
 
-
-def send_recive(phi_prev, neighbors, send_idx, recv_idx, cart):
+def send_recive(phi_prev, halos, cart):
     requests = []
-    send_buffers = [None] * len(neighbors)
-    recv_buffers = [None] * len(neighbors)
-    for i, neighbor in enumerate(neighbors):
 
-        if neighbor == MPI.PROC_NULL:
-            continue
-
-        recv_buffers[i] = np.empty_like(phi_prev[send_idx[i]])
-
+    for neighbor, tag, send_type, recv_type in halos:
         requests.append(
             cart.Irecv(
-                recv_buffers[i],
+                [phi_prev, 1, recv_type],
                 source=neighbor,
-                tag=i // 2
+                tag=tag,
             )
         )
 
-        sendbuf = phi_prev[send_idx[i]].copy()
-        send_buffers[i] = sendbuf
-
         requests.append(
             cart.Isend(
-                sendbuf,
+                [phi_prev, 1, send_type],
                 dest=neighbor,
-                tag=i // 2
+                tag=tag,
             )
-        ) 
+        )
 
     MPI.Request.Waitall(requests)
 
-    for i, neighbor in enumerate(neighbors):
-        if neighbor == MPI.PROC_NULL:
-            continue
-
-        phi_prev[recv_idx[i]] = recv_buffers[i]
-    
     return phi_prev
 
 
