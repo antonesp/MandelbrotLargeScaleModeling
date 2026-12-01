@@ -97,6 +97,7 @@ def load_parallel(filename):
         "comm_time",
         "mlup",
         "memband_mbs",
+        "mflops",
     }
 
     missing = required.difference(data.columns)
@@ -112,7 +113,7 @@ def load_sequential(filename):
     """Load the common sequential baseline."""
     data = read_csv_with_header_repair(filename)
 
-    required = {"cores", "N_int", "mlup", "memband_mbs"}
+    required = {"cores", "N_int", "mlup", "memband_mbs", "mflops"}
     missing = required.difference(data.columns)
 
     if missing:
@@ -131,19 +132,21 @@ def scaling_metrics(data, seq_data):
     seq_cores = float(seq_data["cores"])
     seq_mlup = float(seq_data["mlup"])
     seq_mem_bw = float(seq_data["memband_mbs"])
+    seq_mflops = float(seq_data["mflops"])
 
     baseline = pd.DataFrame(
         {
             "cores": [seq_cores],
             "mlup": [seq_mlup],
             "memband_mbs": [seq_mem_bw],
+            "mflops": [seq_mflops],
         }
     )
 
     combined = pd.concat(
         [
             baseline,
-            data[["cores", "mlup", "memband_mbs"]],
+            data[["cores", "mlup", "memband_mbs", "mflops"]],
         ],
         ignore_index=True,
     )
@@ -322,23 +325,24 @@ plt.close()
 # ---------------------------------------------------------------------
 # Figure 2: Compute rate
 # ---------------------------------------------------------------------
-plt.figure(figsize=(8, 5))
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
 
-plt.plot(
+# MLUP/s
+ax1.plot(
     square_metrics["cores"],
     square_metrics["mlup"],
     marker="o",
     linewidth=2,
     label="Parallel (3D)",
 )
-plt.plot(
+ax1.plot(
     sheet_metrics["cores"],
     sheet_metrics["mlup"],
     marker="s",
     linewidth=2,
     label="Parallel (2D)",
 )
-plt.plot(
+ax1.plot(
     sausage_metrics["cores"],
     sausage_metrics["mlup"],
     marker="D",
@@ -346,25 +350,57 @@ plt.plot(
     label="Parallel (1D)",
 )
 
-plt.xlabel("Number of Cores", fontsize=12)
-plt.ylabel("Compute Rate [MLUP/s]", fontsize=12)
-plt.title("Compute Rate", fontsize=13)
-plt.xticks(all_cores)
-plt.grid(True, linestyle=":", alpha=0.7)
-plt.legend(fontsize=10)
-plt.tight_layout()
+ax1.set_xlabel("Number of Cores", fontsize=12)
+ax1.set_ylabel("Compute Rate [MLUP/s]", fontsize=12)
+ax1.set_title("Lattice Update Rate", fontsize=13)
+ax1.set_xticks(all_cores)
+ax1.grid(True, linestyle=":", alpha=0.7)
+ax1.legend(fontsize=10)
+
+
+# MFLOP/s
+ax2.plot(
+    square_metrics["cores"],
+    square_metrics["mflops"],
+    marker="o",
+    linewidth=2,
+    label="Parallel (3D)",
+)
+ax2.plot(
+    sheet_metrics["cores"],
+    sheet_metrics["mflops"],
+    marker="s",
+    linewidth=2,
+    label="Parallel (2D)",
+)
+ax2.plot(
+    sausage_metrics["cores"],
+    sausage_metrics["mflops"],
+    marker="D",
+    linewidth=2,
+    label="Parallel (1D)",
+)
+
+ax2.set_xlabel("Number of Cores", fontsize=12)
+ax2.set_ylabel("Compute Rate [MFLOP/s]", fontsize=12)
+ax2.set_title("Floating-Point Compute Rate", fontsize=13)
+ax2.set_xticks(all_cores)
+ax2.grid(True, linestyle=":", alpha=0.7)
+ax2.legend(fontsize=10)
+
+fig.tight_layout()
 
 compute_rate_figure = os.path.join(
     figure_directory,
     "compute_rate.png",
 )
 
-plt.savefig(
+fig.savefig(
     compute_rate_figure,
     dpi=300,
     bbox_inches="tight",
 )
-plt.close()
+plt.close(fig)
 
 
 # ---------------------------------------------------------------------
@@ -469,3 +505,4 @@ plt.close(fig)
 print(f"Saved: {scaling_figure}")
 print(f"Saved: {compute_rate_figure}")
 print(f"Saved: {communication_figure}")
+

@@ -307,14 +307,16 @@ def run_Poisson_square(N_int, max_it=1_000_000, max_err=1e-6, report=False):
 
         MPI.Request.Waitall(reqs)
 
-        t2_comm = time()
-        comm_time += t2_comm - t1_comm
+
 
         # Global convergence criterion.
         ERR = cart.allreduce(
             err_local,
             op=MPI.MAX,
         )
+
+        t2_comm = time()
+        comm_time += t2_comm - t1_comm
 
     t3 = time()
 

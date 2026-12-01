@@ -2,8 +2,10 @@ import csv
 import re
 from pathlib import Path
 
+
 RESULTS_DIR = Path("Anton/Results")
 OUTPUT_FILE = RESULTS_DIR / "par_scale_square.csv"
+
 
 HEADER = [
     "cores",
@@ -20,18 +22,23 @@ HEADER = [
     "mlup",
     "memband_mbs",
     "mflops",
+    "max_mem_mb",
+    "comm_points_per_iter",
+    "total_time",
 ]
 
 
 def combine_results():
     # Match only per-core square result files, e.g.
-    # par_scale_square_4.csv, par_scale_square_8.csv, ...
+    # par_scale_square_8.csv, par_scale_square_12.csv, ...
     source_files = sorted(
         (
             f for f in RESULTS_DIR.glob("par_scale_square_*.csv")
             if re.fullmatch(r"par_scale_square_\d+\.csv", f.name)
         ),
-        key=lambda f: int(re.search(r"(\d+)", f.stem).group(1)),
+        key=lambda f: int(
+            re.search(r"(\d+)", f.stem).group(1)
+        ),
     )
 
     if not source_files:
@@ -45,19 +52,32 @@ def combine_results():
             for row in csv.reader(f):
                 cleaned = [val.strip() for val in row]
 
-                if any(cleaned):
-                    rows.append(cleaned)
+                if not any(cleaned):
+                    continue
 
-    # Sort numerically by core count in the first column
-    rows.sort(key=lambda r: int(r[0]))
+                # Make sure the result file matches the expected format.
+                if len(cleaned) != len(HEADER):
+                    raise ValueError(
+                        f"{path} contains {len(cleaned)} values, "
+                        f"but {len(HEADER)} columns are expected.\n"
+                        f"Row: {cleaned}"
+                    )
 
-    # Write combined CSV first
+                rows.append(cleaned)
+
+    # Sort numerically by core count.
+    rows.sort(
+        key=lambda r: int(r[0])
+    )
+
+    # Write combined CSV.
     with OUTPUT_FILE.open("w", newline="") as f:
         writer = csv.writer(f)
+
         writer.writerow(HEADER)
         writer.writerows(rows)
 
-    # Delete source files only after the combined file has been written
+    # Delete the individual files only after successful writing.
     for path in source_files:
         path.unlink()
 

@@ -1,10 +1,10 @@
 #!/bin/bash
-#BSUB -J parallel_scaling_square[1-6]
+#BSUB -J parallel_scaling_square_very_large[1-6]
 #BSUB -q hpcintro
 #BSUB -W 00:4
 #BSUB -n 72
 #BSUB -R "span[ptile=24]"
-#BSUB -R "rusage[mem=10GB]"
+#BSUB -R "rusage[mem=1GB]"
 
 #BSUB -o Anton/Output/par_scale_square_very_large_%J_%I.out
 #BSUB -e Anton/Errors/par_scale_square_very_large_%J_%I.err
