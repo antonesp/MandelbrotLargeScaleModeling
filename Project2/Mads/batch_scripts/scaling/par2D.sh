@@ -6,8 +6,8 @@
 #BSUB -R "span[ptile=24]"
 #BSUB -R "rusage[mem=10GB]"
 
-#BSUB -o Mads/Output/par2D_%J_%I.out 
-#BSUB -e Mads/Errors/par2D_%J_%I.err
+#BSUB -o Mads/Output/scaling/par2D_%J_%I.out 
+#BSUB -e Mads/Errors/scaling/par2D_%J_%I.err
 
 module load matplotlib/3.10.6-numpy-2.3.1-python-3.12.11
 module load mpi4py/4.0.3-python-3.12.11-openmpi-5.0.8
@@ -36,6 +36,7 @@ TIME=$(echo "$OUTPUT" | grep -m 1 "Compute time:" | awk '{print $3}')
 GRIDs=$(echo "$OUTPUT" | grep -m 1 "Compute time:" | awk '{print $5}' | tr -d '(,')
 OVERHEAD=$(echo "$OUTPUT" | grep -m 1 "Overhead time:" | awk '{print $3}')
 COMM_TIME=$(echo "$OUTPUT" | grep -m 1 "Communication time:" | awk '{print $3}')
+TOT_TIME=$(echo "$OUTPUT" | grep -m 1 "Total time:" | awk '{print $3}')
 
 # Parse convergence
 IT=$(echo "$OUTPUT" | grep -m 1 "Convergence (it =" | awk '{print $4}' | tr -d '),')
@@ -48,7 +49,6 @@ MLUP=$(echo "$OUTPUT" | grep -m 1 "Throughput:" | awk '{print $2}')
 MEMBAND=$(echo "$OUTPUT" | grep -m 1 "Memory bandwidth:" | awk '{print $3}')
 MFLOPS=$(echo "$OUTPUT" | grep -m 1 "Compute rate:" | awk '{print $3}')
 COMM_POINTS=$(echo "$OUTPUT" | grep -m 1 "Communication points/iter:" | awk '{print $3}')
-
 
 JOB_SPEC="${LSB_JOBID}[${LSB_JOBINDEX}]"
 MAX_MEM=$(

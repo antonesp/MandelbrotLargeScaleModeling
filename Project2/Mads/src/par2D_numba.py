@@ -1,7 +1,7 @@
 import sys
 import time
 import numpy as np
-from numba import jit, stencil
+from numba import jit, stencil, njit
 from mpi4py import MPI
 from poisson_helper import force_term, stencil_update, true_sol, stencil_update_better
 
@@ -140,7 +140,8 @@ band_time = 0
 comm_time = 0
 
 # @stencil
-@jit(parallel=True, nopython=True)
+@jit(parallel=True, nopython=False)
+# @njit(parallel=False)
 def jit_stencil(phi, F, DX):
     phi_new = (
         phi[:-2, 1:-1, 1:-1] + phi[2:, 1:-1, 1:-1] +

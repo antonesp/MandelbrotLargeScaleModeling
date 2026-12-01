@@ -1,7 +1,7 @@
 #!/bin/sh 
 #BSUB -J scale_par1D[1-6]
 #BSUB -q hpcintro
-#BSUB -W 00:03
+#BSUB -W 00:15
 #BSUB -n 24
 #BSUB -R "span[ptile=24]"
 #BSUB -R "rusage[mem=10GB]"
@@ -14,8 +14,6 @@ module load mpi4py/4.0.3-python-3.12.11-openmpi-5.0.8
 
 N_cores=(4 8 12 16 20 24)
 N_iters=(72 108 108 156 192 222)
-# N_cores=(4)
-# N_iters=(1)
 N_int=1000
 
 INDEX=$(($LSB_JOBINDEX - 1))

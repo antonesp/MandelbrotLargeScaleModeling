@@ -80,7 +80,7 @@ domain_x = DOMAIN[x_lwr:x_upp]
 domain_y = DOMAIN[y_lwr:y_upp]
 domain_z = DOMAIN
 
-X, Y, Z = np.meshgrid(domain_x, domain_y, domain_z, indexing='ij')
+X, Y, Z = np.meshgrid(domain_x, domain_y, domain_z, indexing='ij', sparse=True)
 
 F = force_term(X, Y, Z)
 phi = np.zeros(shape=(N_intx+N_BOUND, N_inty+N_BOUND, N_TOT))
@@ -97,7 +97,6 @@ for npl, n in zip(neighbor_place, neighbors):
     if n != MPI.PROC_NULL:
         neighbor_place_filt.append(npl)
         neighbors_filt.append(n)
-
 
 def make_subarray(shape, subsizes, starts):
     sub = MPI.DOUBLE.Create_subarray(sizes=shape, subsizes=subsizes, starts=starts)
