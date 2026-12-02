@@ -1,1 +1,2 @@
-72,1000,0.0019980019980020,9.853e-01,1.941e-05,750,626.16048,0.24551,72.24746,1.20,8048096.1,1197.78,287466.24,10779.98,48108,20000000,626.67499
+cores,decomp,N_int,dx,interface_area,comm_points_per_iter,true_error,steady_error,it,total_time_max,total_time_min,overhead_max,overhead_min,loop_time_max,loop_time_min,compute_time_max,compute_time_min,comm_time_max,comm_time_min,iter_per_s,single_grid_kb,total_mem_kb,e2e_mlup,comp_mlup,e2e_memband_mbs,comp_memband_mbs,e2e_mflops,comp_mflops,max_mem_mb
+72,6x4x3,1000,0.0019980019980020,10000000,20000000,9.853e-01,1.941e-05,750,604.36497,604.35632,0.23689,0.22716,603.86018,603.85274,570.69104,510.80096,93.06185,33.17292,1.24,8048096.1,Arrays:,1242.01,1314.20,298082.25,315407.09,11178.08,11827.77,43710

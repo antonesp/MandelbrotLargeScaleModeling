@@ -33,7 +33,7 @@ echo "Running square decomposition with cores = $CURRENT_N_CORES for $CURRENT_N_
 DX=$(awk -v n=$N_int 'BEGIN { printf "%.16f", 2.0 / (n + 1) }')
 
 # Negative tolerance prevents convergence from stopping the fixed-iteration benchmark early
-OUTPUT=$(mpirun --report-bindings -np "$CURRENT_N_CORES" python3 -m Anton.par_imp_square \
+OUTPUT=$(mpirun --report-bindings -np "$CURRENT_N_CORES" python3 -m CombinedCode_updated.par_imp_square \
     --n-int "$N_int" \
     --maxiter "$CURRENT_N_ITERS" \
     --tolerence -1)
