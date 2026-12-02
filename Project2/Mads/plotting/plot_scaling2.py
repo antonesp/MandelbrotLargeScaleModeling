@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-directory = "Mads/Results/scaling"
+directory = "Mads/Results/Final"
 
 # Standard sequential baseline (14-column CSV with header)
 seq_df = pd.read_csv(os.path.join(directory, "seq_scale.csv"))
@@ -12,26 +12,29 @@ seq_mlup = seq_df["mlup"].iloc[0]
 seq_mem_bw = seq_df["memband_mbs"].iloc[0]
 N_int_val = int(seq_df["N_int"].iloc[0])
 
-# Numba 1-core baseline (17-column CSV without header)
-numba_base_df = pd.read_csv(os.path.join(directory, "par2D_numba_1.csv"), header=None)
-numba_cores = numba_base_df.iloc[0, 0]
-numba_mlup = numba_base_df.iloc[0, 12]
-numba_mem_bw = numba_base_df.iloc[0, 13]
+# Numba baseline (first row of par2D_numba.csv)
+numba_df = pd.read_csv(os.path.join(directory, "par2D_numba.csv"))
+numba_cores = numba_df["cores"].iloc[0]
+numba_mlup = numba_df["mlup"].iloc[0]
+numba_mem_bw = numba_df["memband_mbs"].iloc[0]
 
-# Tuple format: (filename, label, color, marker, linestyle, base_cores, base_mlup, base_mem_bw)
+# Tuple format: (filename, label, color, marker, linestyle, base_cores, base_mlup, base_mem_bw, skip_first_row)
 datasets = [
-    ("par1D.csv",        "1D (Sausage)", "tab:green",  "o", "-",  seq_cores,   seq_mlup,   seq_mem_bw),
-    ("par1D_spread.csv", "1D Spread",    "tab:olive",  "s", "--", seq_cores,   seq_mlup,   seq_mem_bw),
-    ("par2D.csv",        "2D (Sheet)",   "tab:red",    "D", "-",  seq_cores,   seq_mlup,   seq_mem_bw),
-    ("par2D_spread.csv", "2D Spread",    "tab:orange", "^", "--", seq_cores,   seq_mlup,   seq_mem_bw),
-    ("par2D_numba.csv",  "2D Numba",     "tab:blue",   "P", "-",  numba_cores, numba_mlup, numba_mem_bw),
+    ("par1D.csv",        "1D (Sausage)", "tab:green",  "o", "-",  seq_cores,   seq_mlup,   seq_mem_bw,   False),
+    ("par1D_spread.csv", "1D Spread",    "tab:olive",  "s", "--", seq_cores,   seq_mlup,   seq_mem_bw,   False),
+    ("par2D.csv",        "2D (Sheet)",   "tab:red",    "D", "-",  seq_cores,   seq_mlup,   seq_mem_bw,   False),
+    ("par2D_spread.csv", "2D Spread",    "tab:orange", "^", "--", seq_cores,   seq_mlup,   seq_mem_bw,   False),
+    ("par2D_numba.csv",  "2D Numba",     "tab:blue",   "P", "-",  numba_cores, numba_mlup, numba_mem_bw, True),
 ]
 
 fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(18, 5.5))
 all_cores_list = [np.array([seq_cores, numba_cores])]
 
-for filename, label, color, marker, linestyle, base_c, base_m, base_bw in datasets:
+for filename, label, color, marker, linestyle, base_c, base_m, base_bw, skip_first in datasets:
     df = pd.read_csv(os.path.join(directory, filename))
+    if skip_first:
+        df = df.iloc[1:]  # Avoid duplicating the baseline row already in the file
+
     cores = np.insert(df["cores"].to_numpy(), 0, base_c)
     mlups = np.insert(df["mlup"].to_numpy(), 0, base_m)
     mem_bw = np.insert(df["memband_mbs"].to_numpy(), 0, base_bw)
@@ -76,5 +79,4 @@ ax3.legend(fontsize=9.5)
 plt.tight_layout()
 os.makedirs("Mads/Results/Figures", exist_ok=True)
 plt.savefig("Mads/Results/Figures/scaling_and_bandwidth.png", dpi=300)
-# plt.show()plt.savefig("Mads/Restults/Figures/scaling_and_bandwidth.png", dpi=300)
 # plt.show()
