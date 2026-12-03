@@ -1,10 +1,10 @@
 #!/bin/sh 
-#BSUB -J parallel_scaling_sheet[1-5]
+#BSUB -J parallel_scaling_sheet[1-6]
 #BSUB -q hpcintro
 #BSUB -W 00:15
 #BSUB -n 72
 #BSUB -R "span[ptile=24]"
-#BSUB -R "rusage[mem=1GB]"
+#BSUB -R "rusage[mem=5GB]"
 
 #BSUB -o Jacobs_God_Code/Outputs/par_scale_%J_%I.out 
 #BSUB -e Jacobs_God_Code/Errors/par_scale_%J_%I.err
@@ -12,8 +12,9 @@
 module load matplotlib/3.10.6-numpy-2.3.1-python-3.12.11
 module load mpi4py/4.0.3-python-3.12.11-openmpi-5.0.8
 
-N_cores=(56 60 64 68 72)
-N_iters=(450 492 498 534 594)
+N_cores=(52 56 60 64 68 72)
+N_iters=(484 515 545 576 607 638)
+
 N_int=1000
 
 INDEX=$(($LSB_JOBINDEX - 1))
@@ -23,20 +24,15 @@ CURRENT_N_ITERS=${N_iters[$INDEX]}
 cd /zhome/aa/7/168046/Desktop/MandelbrotLargeScaleModeling/Project2
 
 # Write to a separate file per job to avoid concurrent write collisions
-OUTFILE="Jacobs_God_Code/Results/par_scale_sheet_final2_${CURRENT_N_CORES}.csv"
+OUTFILE="Jacobs_God_Code/Results/par_scale_1d_spread_${CURRENT_N_CORES}.csv"
 
 echo "Running with cores = $CURRENT_N_CORES for $CURRENT_N_ITERS iterations..."
 DX=$(awk -v n=$N_int 'BEGIN { printf "%.16f", 2.0 / (n + 1) }')
 
-# Balance across 2 sockets (1 node) for <=24 cores, or 4 sockets (2 nodes) for >24 cores
-if [ "$CURRENT_N_CORES" -le 24 ]; then
-    PPR=$((CURRENT_N_CORES / 2))
-else
-    PPR=$((CURRENT_N_CORES / 4))
-fi
 
 # Pass -1 for max_err so it won't stop early due to convergence
-OUTPUT=$(mpirun -np $CURRENT_N_CORES --report-bindings python3 -m Jacobs_God_Code.poisson_solver_par_sheet $N_int $CURRENT_N_ITERS -1)
+OUTPUT=$(mpirun -np $CURRENT_N_CORES --report-bindings --map-by package:SPAN python3 -m CombinedCode_updated.poisson_solver_par_sheet $N_int $CURRENT_N_ITERS -1)
+
 
 # Parse problem & decomposition
 DECOMP=$(echo "$OUTPUT" | grep -m 1 "Problem & Decomposition" | awk -F': ' '{print $2}' | tr -d ')')
