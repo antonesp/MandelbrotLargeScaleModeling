@@ -1,0 +1,6 @@
+rank 0=n-62-21-47 slot=0:0
+rank 1=n-62-21-47 slot=0:1
+rank 2=n-62-21-47 slot=0:2
+rank 3=n-62-21-47 slot=0:3
+rank 4=n-62-21-47 slot=0:4
+rank 5=n-62-21-47 slot=0:5

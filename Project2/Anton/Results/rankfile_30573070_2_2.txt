@@ -1,0 +1,4 @@
+rank 0=n-62-21-47 slot=0:0
+rank 1=n-62-21-47 slot=1:0
+rank 2=n-62-21-47 slot=0:1
+rank 3=n-62-21-47 slot=1:1
